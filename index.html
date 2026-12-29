@@ -33,6 +33,9 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-co
 .pill span{font-size:.66rem;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;background:#000;padding:7px 16px;border-radius:8px;animation:launchFlash 2.6s ease-in-out infinite}
 h1{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(2.7rem,10.5vw,5.8rem);line-height:.92;letter-spacing:1px;text-transform:uppercase;margin-bottom:22px}
 h1 em{font-style:normal;color:#F52C05}
+h1 .ln{display:inline-block}
+@media(max-width:480px){h1 em{font-size:.8em}}
+.roof{font-family:Anton,sans-serif;text-transform:uppercase;letter-spacing:1px;color:#fff;font-size:clamp(1.5rem,4.6vw,2.6rem);line-height:1.1;margin:0 0 22px}
 .lead{font-size:clamp(1rem,2.4vw,1.22rem);color:rgba(255,255,255,.72);max-width:700px;margin:0 auto 14px}
 .lead b{color:#fff}
 .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
@@ -201,8 +204,9 @@ footer a{color:rgba(255,255,255,.75)}
     <div class="logo"><span class="fb">FB</span><span class="iq">IQ</span></div>
     <div class="mantra">Train the Brain &nbsp;·&nbsp; Win the Game &nbsp;·&nbsp; Hall of Fame</div>
     <div><a class="pill" href="#demo"><span>Launching January 29 · DFW Clinic · Grapevine, Texas</span></a></div>
-    <h1>The FBIQ System<br><em>Get your weekend back</em></h1>
-    <p class="lead">A system of modules that speeds up every piece of a coach's weekend — scouting, the playbook, practice, grading and the depth chart.</p>
+    <h1>The FBIQ System<br><em><span class="ln">From game planning</span> <span class="ln">to game night</span></em></h1>
+    <p class="roof">Everything under one roof</p>
+    <p class="lead" style="text-wrap:balance">Nine coaching modules that speed up the work you're already doing. Plus a learning platform that raises your team's football IQ.</p>
     <p class="lead"><b>And it talks to you.</b> Every module tells you exactly how to use it.</p>
     <div class="btns"><a class="btn red" href="#system">See the System</a><a class="btn white" href="#demo">Book a Demo</a></div>
   </div>
