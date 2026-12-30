@@ -223,7 +223,7 @@ footer a{color:rgba(255,255,255,.75)}
   <div class="kick">Nobody else does this</div>
   <h2>Draw it in 2D.<br><em>Watch it in 3D.</em></h2>
   <p class="sub">Build the play on the board. Click the 3D button. All 22 players run it on the field.</p>
-  <div class="vid"><video id="heroVid" src="media/play-2d-to-3d.mp4" poster="media/play-2d-to-3d.jpg" controls playsinline preload="metadata" hidden></video>
+  <div class="vid"><video id="heroVid" src="media/play-2d-to-3d.mp4?v=2" poster="media/play-2d-to-3d.jpg?v=2" controls muted playsinline preload="metadata" hidden></video>
     <div class="ph" id="heroPh"><b><span class="fb">FB</span>IQ playmaker</b><span>The play video goes here: built in 2D, the 3D button clicked, the play running with sound.</span></div></div>
 </div></section>
 
@@ -379,6 +379,9 @@ var DEMO_URL="https://fbiq-ai.coachbobbyv.workers.dev/demo-request", STRIPE_PREM
   var $=function(i){return document.getElementById(i)};
   // hero play video: show it only if the file is there
   var hv=$('heroVid'); hv.addEventListener('loadedmetadata',function(){hv.hidden=false;$('heroPh').style.display='none';});
+  // play it once it scrolls into view (muted, the way browsers allow); pause when it leaves
+  if('IntersectionObserver' in window){var hvUser=false;hv.addEventListener('pause',function(e){if(hv.dataset.auto!=='1')hvUser=true;hv.dataset.auto='';});
+    new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=.5){if(!hvUser&&hv.paused){var q=hv.play();if(q&&q.catch)q.catch(function(){});}}else if(!hv.paused){hv.dataset.auto='1';hv.pause();}});},{threshold:[0,.5]}).observe(hv.parentNode);}
   // pictures for the spotlight panels, if present
   document.querySelectorAll('[data-shot]').forEach(function(el){var im=new Image();im.onload=function(){el.innerHTML='';el.appendChild(im)};im.alt='FBIQ '+el.dataset.shot;im.src='media/shot-'+el.dataset.shot+'.jpg';});
 
