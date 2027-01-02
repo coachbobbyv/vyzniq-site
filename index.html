@@ -136,6 +136,17 @@ form{display:flex;flex-direction:column;gap:12px}
 input,select{width:100%;background:#000;border:1px solid rgba(255,255,255,.18);border-radius:11px;color:#fff;font-family:inherit;font-size:1rem;padding:13px 15px}
 input:focus,select:focus{outline:2px solid #39FF14;border-color:transparent}
 .msg{text-align:center;font-size:.92rem;min-height:1.3em}
+fieldset{border:0;margin:6px 0 0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:10px;font-weight:700;font-size:1.06rem;line-height:1.35}
+legend small{display:block;font-weight:400;font-size:.88rem;color:rgba(255,255,255,.65)}
+.good{display:flex;flex-wrap:wrap;gap:8px}
+.good+.good{margin-top:14px}
+.good label{position:relative;cursor:pointer}
+.good input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.good span{display:flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid rgba(255,255,255,.35);border-radius:10px;font-size:.95rem;font-weight:700}
+.good input:checked+span{background:#39FF14;border-color:#39FF14;color:#052b00}
+.good input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+#exact{margin-top:14px}
 footer{border-top:1px solid rgba(255,255,255,.1);padding:44px 20px 60px;text-align:center;color:rgba(255,255,255,.5);font-size:.88rem}
 footer .logo{font-size:2.6rem}
 footer .mantra{margin:8px 0 18px}
@@ -337,17 +348,20 @@ footer a{color:rgba(255,255,255,.75)}
   <div class="kick" style="position:relative">See it live</div>
   <h2 style="position:relative">Come see the <em>FBIQ System</em></h2>
   <div class="when">January 29 · DFW Clinic · Grapevine, Texas</div>
-  <p class="sub" style="position:relative;margin:0 auto">Come out to the clinic and we'll walk you through it in person — or set up an online demo and see it from your office.</p>
+  <p class="sub" style="position:relative;margin:0 auto">Set up a 20-minute Zoom and see it from your office. Or come out to the clinic and we'll walk you through it in person.</p>
   <div class="formbox">
     <form id="demoForm">
-      <input name="name" placeholder="Your name" autocomplete="name">
-      <select name="title"><option value="">Title / role (optional)</option><option>Head Coach</option><option>Offensive Coordinator</option><option>Defensive Coordinator</option><option>Special Teams Coordinator</option><option>Position Coach</option><option>Athletic Director</option><option>Other</option></select>
-      <input name="email" type="email" required placeholder="Email *" autocomplete="email">
-      <input name="phone" type="tel" placeholder="Phone (optional)" autocomplete="tel">
-      <input name="program" placeholder="School / program">
-      <select name="how"><option>Online demo</option><option>Demo at the DFW Clinic, January 29</option></select>
-      <select name="want"><option value="">Interested in (optional)</option><option>FBIQ Pro</option><option>FBIQ Premium — Analytics package</option><option>FBIQ Premium — Playmaker package</option><option>FBIQ Premium — Applications package</option><option>Not sure yet</option></select>
-      <button class="btn green" type="submit">Request my demo →</button>
+      <input name="name" placeholder="Your name" aria-label="Your name" autocomplete="name">
+      <input name="program" placeholder="School" aria-label="School" autocomplete="organization">
+      <select name="title" aria-label="Your job"><option value="">Your job</option><option>Head Coach</option><option>Offensive Coordinator</option><option>Defensive Coordinator</option><option>Special Teams Coordinator</option><option>Position Coach</option><option>Athletic Director</option><option>Other</option></select>
+      <input name="email" type="email" required placeholder="Email (required)" aria-label="Email" autocomplete="email">
+      <input name="phone" type="tel" placeholder="Cell phone, so I can text you" aria-label="Cell phone" autocomplete="tel">
+      <fieldset><legend>How do you want to see it?</legend><div class="good"><label><input type="radio" name="how" value="zoom" checked><span>On Zoom</span></label><label><input type="radio" name="how" value="clinic"><span>At the DFW Clinic, January 29</span></label></div></fieldset>
+      <fieldset id="goodtime"><legend>Coach, when would be a good time for a 20-minute Zoom?<small>Tap every one that works.</small></legend>
+        <div class="good"><label><input type="checkbox" name="day" value="Monday" aria-label="Monday"><span>Mon</span></label><label><input type="checkbox" name="day" value="Tuesday" aria-label="Tuesday"><span>Tue</span></label><label><input type="checkbox" name="day" value="Wednesday" aria-label="Wednesday"><span>Wed</span></label><label><input type="checkbox" name="day" value="Thursday" aria-label="Thursday"><span>Thu</span></label><label><input type="checkbox" name="day" value="Friday" aria-label="Friday"><span>Fri</span></label><label><input type="checkbox" name="day" value="Saturday" aria-label="Saturday"><span>Sat</span></label><label><input type="checkbox" name="day" value="Sunday" aria-label="Sunday"><span>Sun</span></label></div>
+        <div class="good"><label><input type="checkbox" name="time" value="Morning"><span>Morning</span></label><label><input type="checkbox" name="time" value="Planning period"><span>Planning period</span></label><label><input type="checkbox" name="time" value="After practice"><span>After practice</span></label><label><input type="checkbox" name="time" value="Evening"><span>Evening</span></label></div>
+        <input name="exact" id="exact" maxlength="120" placeholder="Exact time, if you know it" aria-label="Exact time, if you know it"></fieldset>
+      <button class="btn green" type="submit" id="demoBtn">Request my Zoom →</button>
       <div class="msg" id="demoMsg" role="status"></div>
     </form>
     <p class="center" style="margin-top:16px;color:rgba(255,255,255,.6)">Or email <a href="mailto:coachbobbyv@fbiqsystem.com" style="color:#39FF14;font-weight:700">coachbobbyv@fbiqsystem.com</a></p>
@@ -430,14 +444,22 @@ var DEMO_URL="https://fbiq-ai.coachbobbyv.workers.dev/demo-request", VISIT_URL="
     $('buyBtn').disabled=true; bm.style.color='#39FF14'; bm.textContent='Taking you to checkout…';
     var go=function(){ location.href=STRIPE_PREMIUM+'?prefilled_email='+encodeURIComponent(em); };
     send({name:(bf.name.value||'').trim(),email:em,program:((bf.program.value||'').trim()+' — BUYING PREMIUM: '+pk+' package'),title:'',phone:'',source:'buy-premium-'+pk.toLowerCase()+came}).then(go,go); });
-  var f=$('demoForm'), msg=$('demoMsg');
-  f.addEventListener('submit',function(e){ e.preventDefault(); var em=(f.email.value||'').trim();
-    if(!okEmail(em)){msg.style.color='#ff6b6b';msg.textContent='Enter a valid email so we can reach you.';return;}
-    var btn=f.querySelector('button'), label=btn.textContent; btn.disabled=true; btn.textContent='Sending…'; msg.textContent='';
-    var extra=[f.how.value, f.want.value].filter(Boolean).join(' · ');
-    send({name:(f.name.value||'').trim(),email:em,phone:(f.phone.value||'').trim(),title:(f.title.value||'').trim(),program:((f.program.value||'').trim()+' — '+extra),source:'fbiqsystem-home'+came})
-      .then(function(j){ if(j&&j.ok){f.reset();msg.style.color='#39FF14';msg.textContent="Got it! We'll be in touch shortly.";} else {msg.style.color='#ff6b6b';msg.textContent=(j&&j.error)||('Something went wrong — email '+EMAIL+'.');} btn.disabled=false;btn.textContent=label; })
-      .catch(function(){msg.style.color='#ff6b6b';msg.textContent='Network error — please try again or email '+EMAIL+'.';btn.disabled=false;btn.textContent=label;}); });
+  // ---- book a demo: a good time for a Zoom, or the clinic (2027-01-02) ----
+  var f=$('demoForm'), msg=$('demoMsg'), BTN={zoom:'Request my Zoom →',clinic:'Request my demo →'};
+  function how(){ return f.querySelector('[name=how]:checked').value; }
+  function ticked(n){ return [].map.call(f.querySelectorAll('[name='+n+']:checked'),function(i){return i.value}); }
+  function kind(){ $('goodtime').hidden=how()!=='zoom'; $('demoBtn').textContent=BTN[how()]; }
+  f.addEventListener('change',function(e){ if(e.target.name==='how')kind(); });
+  kind();
+  f.addEventListener('submit',function(e){ e.preventDefault(); var em=(f.email.value||'').trim(), h=how(), z=h==='zoom', btn=$('demoBtn');
+    if(!okEmail(em)){msg.style.color='#ff6b6b';msg.textContent='Enter a valid email so I can reach you.';f.email.focus();return;}
+    btn.disabled=true; btn.textContent='Sending…'; msg.textContent='';
+    var bad=function(s){ msg.style.color='#ff6b6b'; msg.textContent=s; };
+    send({demo:h,name:(f.name.value||'').trim(),email:em,phone:(f.phone.value||'').trim(),title:f.title.value,program:(f.program.value||'').trim(),
+      days:z?ticked('day'):[],times:z?ticked('time'):[],exact:z?(f.exact.value||'').trim():'',source:'fbiqsystem-home'+came})
+      .then(function(j){ if(j&&j.ok){ f.reset(); msg.style.color='#39FF14'; msg.textContent="Got it, Coach. I'll be contacting you shortly"+(z?' to set up the Zoom.':'.')+(j.replied?' I sent you an email too.':''); } else bad((j&&j.error)||("That didn't go through. Try again, or email "+EMAIL+'.')); })
+      .catch(function(){ bad("That didn't go through. Try again, or email "+EMAIL+'.'); })
+      .then(function(){ btn.disabled=false; kind(); }); });
 })();
 </script>
 </body>
